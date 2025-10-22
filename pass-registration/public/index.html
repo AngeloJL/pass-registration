@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Pass Registration</title>
+<style>
+  body { font-family: Arial; background: #f8fafc; padding: 2rem; }
+  form { background: #fff; padding: 2rem; border-radius: 8px; max-width: 480px; margin: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  label { display: block; margin-top: 1rem; }
+  input, textarea, button { width: 100%; padding: 0.5rem; margin-top: 0.25rem; }
+  button { background: #0078d4; color: white; border: none; border-radius: 4px; }
+  .success { color: green; margin-top: 1rem; }
+  .error { color: red; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<h2 style="text-align:center;">Contractor Pass Registration</h2>
+<form id="regForm">
+  <label>First Name <input type="text" id="firstName" required></label>
+  <label>Last Name <input type="text" id="lastName" required></label>
+  <label>Email <input type="email" id="email" required></label>
+  <label>Phone Number <input type="text" id="phone" required></label>
+  <label>Notes <textarea id="notes"></textarea></label>
+  <button type="submit">Submit Registration</button>
+  <div id="msg"></div>
+</form>
+
+<script>
+document.getElementById("regForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    contractor_first_name: document.getElementById("firstName").value,
+    contractor_last_name: document.getElementById("lastName").value,
+    email: document.getElementById("email").value,
+    phone_number: document.getElementById("phone").value,
+    notes: document.getElementById("notes").value,
+    submit: "Yes"
+  };
+  const msg = document.getElementById("msg");
+
+  try {
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      msg.textContent = data.message;
+      msg.className = "success";
+      document.getElementById("regForm").reset();
+    } else {
+      msg.textContent = data.error || "Submission failed";
+      msg.className = "error";
+    }
+  } catch (err) {
+    msg.textContent = "Network error: " + err.message;
+    msg.className = "error";
+  }
+});
+</script>
+</body>
+</html>
